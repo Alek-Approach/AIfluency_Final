@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Fluency · Personal AI Strategy Document</title>
+<style>
+  :root{
+    --navy:#16345F; --navy-2:#1E4A85; --gold:#D4A017; --gold-soft:#FBF3DC;
+    --ink:#1D2433; --muted:#5B6475; --line:#D9DEE7; --bg:#F4F6FA; --white:#fff;
+    --ok:#1F7A4D; --warn:#B4531A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:0 18px 80px}
+  header.top{background:var(--navy);color:#fff;border-bottom:5px solid var(--gold)}
+  header.top .wrap{padding:28px 18px 24px}
+  .eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  h1{margin:.25rem 0 .35rem;font-family:Georgia,"Times New Roman",serif;font-size:2rem;line-height:1.2}
+  .sub{opacity:.9}
+  .badge{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border-radius:999px;padding:2px 12px;margin-left:6px;font-size:.9rem}
+
+  .toolbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(22,52,95,.06)}
+  .toolbar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px}
+  .wc{font-weight:700;color:var(--navy)}
+  .wc small{font-weight:500;color:var(--muted)}
+  .wc.ok .num{color:var(--ok)} .wc.warn .num{color:var(--warn)}
+  .saved{color:var(--muted);font-size:.85rem}
+  .spacer{flex:1}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--navy);padding:8px 14px;background:#fff;color:var(--navy);font-weight:600}
+  button.primary{background:var(--navy);color:#fff}
+  button.primary:hover{background:var(--navy-2)}
+  button.ghost{border-color:var(--line);color:var(--muted)}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-top:20px}
+  .card h2{margin:0 0 .5rem;color:var(--navy);font-family:Georgia,serif;font-size:1.35rem;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .pts{font-family:"Segoe UI",system-ui,sans-serif;font-size:.85rem;background:var(--gold-soft);color:#7A5B00;border:1px solid #EBD38A;border-radius:999px;padding:1px 10px;font-weight:700}
+  .opt{font-family:"Segoe UI",system-ui,sans-serif;font-size:.8rem;color:var(--muted);font-weight:600}
+  .prompt{color:var(--muted);margin:.2rem 0 1rem}
+  .example{background:var(--gold-soft);border-left:4px solid var(--gold);padding:10px 14px;border-radius:6px;margin:0 0 1rem;font-size:.95rem}
+
+  .id-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+  label{display:block;font-weight:700;color:var(--navy);margin:14px 0 6px;font-size:.95rem}
+  label .hint{font-weight:500;color:var(--muted)}
+  input[type=text],input[type=date],select,textarea{width:100%;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#FCFDFE}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  textarea{min-height:120px;resize:vertical;line-height:1.55}
+  textarea.tall{min-height:180px}
+  .req{color:#B3261E}
+  .field-wc{font-size:.8rem;color:var(--muted);text-align:right;margin-top:3px}
+  #nameWarn{display:none;color:#B3261E;font-weight:600;font-size:.9rem;margin-top:6px}
+
+  .sub-block{border:1px dashed var(--line);border-radius:10px;padding:6px 16px 14px;margin-top:16px}
+  .sub-block h3{margin:10px 0 0;font-size:1.05rem;color:var(--navy)}
+  .d-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .d-grid textarea{min-height:100px}
+
+  table.rubric{width:100%;border-collapse:collapse;font-size:.92rem}
+  .rubric th,.rubric td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
+  .rubric th{background:var(--navy);color:#fff}
+  .rubric td.p{text-align:center;font-weight:800;color:var(--navy);white-space:nowrap}
+  .rubric tr.total td{background:var(--gold-soft);font-weight:800}
+  ul.rem{margin:.3rem 0 0;padding-left:1.2rem}
+  ul.rem li{margin:.25rem 0}
+  details summary{cursor:pointer;font-weight:700;color:var(--navy)}
+
+  .fourd{background:#EEF3FA;border:1px solid #C9D6EA;border-radius:8px;padding:9px 14px;margin:0 0 1rem;font-size:.95rem}
+  .fourd b{color:var(--navy)}
+  .scale{width:100%;border-collapse:collapse;font-size:.9rem;margin:0 0 1rem}
+  .scale th,.scale td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  .scale th{background:var(--gold-soft);color:#5E4600}
+  .scale td:first-child{font-weight:800;color:var(--navy);white-space:nowrap;width:30%}
+  .print-only{display:none}
+  .print-text{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.55}
+
+  @media (max-width:640px){.id-grid,.d-grid{grid-template-columns:1fr}h1{font-size:1.6rem}}
+
+  @media print{
+    @page{size:letter;margin:16mm 15mm}
+    body{background:#fff;font-size:11.5pt}
+    .toolbar,.no-print,.field-wc,#nameWarn{display:none!important}
+    header.top{background:#fff;color:var(--navy);border-bottom:3px solid var(--gold)}
+    header.top .wrap{padding:0 0 10px}
+    .wrap{max-width:none;padding:0}
+    .card{border:none;border-top:1px solid var(--line);border-radius:0;padding:12px 0 4px;margin-top:8px;break-inside:auto}
+    .card h2{font-size:14pt}
+    textarea,input,select{display:none!important}
+    .print-only{display:block}
+    .print-text{border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:2px 0 8px;height:auto!important;max-height:none!important;overflow:visible!important}
+    html,body,main,.card,.sub-block{height:auto!important;overflow:visible!important}
+    .fourd{background:none;border:none;padding:0;margin:4px 0 6px;font-size:10pt}
+    .scale{display:none}
+    .print-text.empty{color:#999;font-style:italic}
+    .sub-block{border:none;padding:0;margin-top:8px}
+    .sub-block.unused{display:none}
+    .d-grid{display:block}
+    label{margin:8px 0 2px}
+    .prompt,.example{display:none}
+    .rubric-card{break-before:page}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">AI Fluency · Final Capstone Assignment</div>
+    <h1>Personal AI Strategy Document <span class="badge">50 Points</span></h1>
+    <div class="sub">How will I use AI responsibly and effectively in my professional life?</div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="wc" id="totalWc"><span class="num">0</span> words <small>· target 600–700</small></div>
+    <div class="saved" id="saved">Your work saves automatically in this browser.</div>
+    <div class="spacer"></div>
+    <button class="ghost" id="clearBtn" type="button">Clear all</button>
+    <button class="primary" id="pdfBtn" type="button">Export to PDF</button>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- Student info -->
+  <section class="card">
+    <div class="id-grid no-print">
+      <div>
+        <label for="studentName">Student name <span class="req">*</span></label>
+        <input type="text" id="studentName" data-save autocomplete="name" placeholder="First and last name">
+        <div id="nameWarn">Please enter your name before exporting.</div>
+      </div>
+      <div>
+        <label for="subDate">Date</label>
+        <input type="date" id="subDate" data-save>
+      </div>
+    </div>
+    <div class="print-only">
+      <p style="margin:6px 0 0"><strong>Student:</strong> <span id="pName"></span> &nbsp;&nbsp; <strong>Date:</strong> <span id="pDate"></span> &nbsp;&nbsp; <strong>Word count:</strong> <span id="pWc"></span></p>
+    </div>
+  </section>
+
+  <!-- Instructions -->
+  <section class="card no-print">
+    <h2>Before you start</h2>
+    <ul class="rem">
+      <li><strong>The 4Ds:</strong> <b>Delegation</b> (what to hand to AI) · <b>Description</b> (how you ask) · <b>Discernment</b> (how you judge the output) · <b>Diligence</b> (how you stay responsible).</li>
+      <li><strong>Length:</strong> 600–700 words in total. The counter at the top adds up every box.</li>
+      <li><strong>AI use disclosure:</strong> name every AI tool you used to help write this document. Undisclosed use is an academic integrity violation and will affect your grade.</li>
+      <li><strong>Due:</strong> submit by the end of class.</li>
+      <li><strong>Your grade:</strong> this is 30% of your final course grade. Quality matters, so spend real time on it.</li>
+      <li><strong>To submit:</strong> click <em>Export to PDF</em>, choose “Save as PDF” as the printer, and turn in the file.</li>
+    </ul>
+    <details style="margin-top:12px">
+      <summary>View the grading rubric (50 points)</summary>
+      <div id="rubricSlot"></div>
+    </details>
+  </section>
+
+  <!-- 1. Industry context -->
+  <section class="card">
+    <h2>1. Your Industry Context <span class="pts">8 pts</span></h2>
+    <p class="prompt">1–2 paragraphs. Who are you professionally? What sector do you work in? What current challenges could AI address? Be specific.</p>
+    <textarea class="tall" id="context" data-save data-count placeholder="Describe your role, your sector, and the real challenges you face…"></textarea>
+    <div class="field-wc" data-for="context"></div>
+  </section>
+
+  <!-- 2. Tools / 4D -->
+  <section class="card">
+    <h2>2. Evaluation of 2–3 AI Tools (4D Framework) <span class="pts">17 pts</span></h2>
+    <p class="prompt">For each tool, assess all four Ds and rate how well it fits your actual work.</p>
+    <p class="fourd"><b>4D reminder:</b> <b>Delegation</b> = what to hand to AI · <b>Description</b> = how you ask · <b>Discernment</b> = how you judge the output · <b>Diligence</b> = how you stay responsible.</p>
+    <table class="scale">
+      <thead><tr><th colspan="2">Fitness scale: how well does this tool fit your actual work?</th></tr></thead>
+      <tbody>
+        <tr><td>5 · Excellent fit</td><td>Does the task well. Needs only a quick check.</td></tr>
+        <tr><td>4 · Strong fit</td><td>Helps with most of the task. Needs regular review.</td></tr>
+        <tr><td>3 · Moderate fit</td><td>Helps with some parts. You do the rest.</td></tr>
+        <tr><td>2 · Weak fit</td><td>Limited help. Output needs a lot of fixing.</td></tr>
+        <tr><td>1 · Poor fit</td><td>Not useful or too risky for this task.</td></tr>
+      </tbody>
+    </table>
+    <div id="tools"></div>
+  </section>
+
+  <!-- 3. Workflows -->
+  <section class="card">
+    <h2>3. Concrete AI-Assisted Workflows <span class="pts">13 pts</span></h2>
+    <p class="prompt">2–3 examples. Describe exactly how you will use AI in a real task, step by step, including where you (the human) check the work.</p>
+    <p class="example"><strong>Example:</strong> “I will use Claude to draft client emails by giving it context about the client's history, constraints on tone, and my preferred structure. Then I will review for accuracy and personalization.”</p>
+    <div id="workflows"></div>
+  </section>
+
+  <!-- 4. Risks -->
+  <section class="card">
+    <h2>4. Ethical Risk Assessment <span class="pts">12 pts</span></h2>
+    <p class="prompt">Identify at least 2 <strong>sector-specific risks</strong>: risks that come from using AI in your own sector (for example data privacy, loss of critical skills, bias in hiring decisions, over-reliance). For each, explain why it matters and give a mitigation strategy.</p>
+    <div id="risks"></div>
+  </section>
+
+  <!-- 5. Disclosure -->
+  <section class="card">
+    <h2>5. AI Use Disclosure <span class="opt">Required · not scored</span></h2>
+    <p class="prompt">List each AI tool you used to help write this document and what you used it for. If you used none, write “None.”</p>
+    <textarea id="disclosure" data-save placeholder="e.g., I used ChatGPT to check grammar in Section 1. All ideas and examples are my own."></textarea>
+  </section>
+
+  <!-- Rubric -->
+  <section class="card rubric-card" id="rubricCard">
+    <h2>Grading Rubric <span class="pts">50 Points Total</span></h2>
+    <table class="rubric">
+      <thead><tr><th style="width:22%">Criterion</th><th>Exemplary (full points)</th><th>Partial</th><th style="width:9%">Points</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Industry Context</strong></td><td>Clear, specific, realistic context. Identifies actual challenges that AI could address. Professional-level detail.</td><td>Present but generic. Limited specificity about challenges or role.</td><td class="p">8</td></tr>
+        <tr><td><strong>4D Framework Application</strong></td><td>All four Ds applied accurately and deeply. Evaluations are specific, evidence-based, and show genuine critical thinking about tool fitness.</td><td>Some Ds missing or superficial. Framework present but without depth.</td><td class="p">17</td></tr>
+        <tr><td><strong>Concrete Workflows</strong></td><td>Specific, step-by-step workflows with realistic examples. Could be implemented immediately. Shows human-in-the-loop thinking.</td><td>Workflows present but vague or theoretical. Lacks implementation detail.</td><td class="p">13</td></tr>
+        <tr><td><strong>Ethical Risk Assessment</strong></td><td>At least 2 sector-specific risks identified, analyzed, and addressed with mitigation strategies. Demonstrates Diligence principles.</td><td>Risks mentioned but generic. Limited mitigation planning.</td><td class="p">12</td></tr>
+        <tr class="total"><td colspan="3">TOTAL</td><td class="p">50</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  var KEY = 'aif-final-capstone-v1';
+
+  // ---------- Build repeated blocks ----------
+  function tool(n, optional){
+    var id = 'tool'+n;
+    return '<div class="sub-block" data-block="'+id+'">' +
+      '<h3>Tool '+n+(optional?' <span class="opt">(optional)</span>':'')+'</h3>' +
+      '<label for="'+id+'_name">Tool name and what you would use it for</label>' +
+      '<input type="text" id="'+id+'_name" data-save data-count placeholder="e.g., Claude, for drafting reports">' +
+      '<div class="d-grid">' +
+        d(id,'del','Delegation','Can you delegate this task to it? What should stay with you?') +
+        d(id,'des','Description','How will you describe what you need (context, format, constraints)?') +
+        d(id,'dis','Discernment','How will you judge whether the output is good, accurate, and useful?') +
+        d(id,'dil','Diligence','What responsibility, checking, and disclosure must you apply?') +
+      '</div>' +
+      '<label for="'+id+'_fit">Fitness rating for your actual work <span class="hint">(use the 1–5 scale above)</span></label>' +
+      '<select id="'+id+'_fit" data-save><option value="">Choose a rating…</option>' +
+        '<option>5 · Excellent fit</option><option>4 · Strong fit</option><option>3 · Moderate fit</option><option>2 · Weak fit</option><option>1 · Poor fit</option></select>' +
+      '<label for="'+id+'_why">Why this rating? <span class="hint">(1–2 sentences)</span></label>' +
+      '<textarea id="'+id+'_why" data-save data-count style="min-height:80px"></textarea>' +
+    '</div>';
+  }
+  function d(id,k,title,q){
+    var f = id+'_'+k;
+    return '<div><label for="'+f+'">'+title+' <span class="hint">· '+q+'</span></label>' +
+      '<textarea id="'+f+'" data-save data-count></textarea></div>';
+  }
+  function workflow(n, optional){
+    var id='wf'+n;
+    return '<div class="sub-block" data-block="'+id+'">' +
+      '<h3>Workflow '+n+(optional?' <span class="opt">(optional)</span>':'')+'</h3>' +
+      '<label for="'+id+'_task">The real task</label>' +
+      '<input type="text" id="'+id+'_task" data-save data-count placeholder="e.g., Preparing weekly sales summaries">' +
+      '<label for="'+id+'_steps">Step by step: what you give the AI, what it does, and how you review it</label>' +
+      '<textarea id="'+id+'_steps" data-save data-count placeholder="1. …&#10;2. …&#10;3. I will check…"></textarea>' +
+    '</div>';
+  }
+  function risk(n, optional){
+    var id='risk'+n;
+    return '<div class="sub-block" data-block="'+id+'">' +
+      '<h3>Risk '+n+(optional?' <span class="opt">(optional)</span>':'')+'</h3>' +
+      '<label for="'+id+'_what">The sector-specific risk and why it matters</label>' +
+      '<textarea id="'+id+'_what" data-save data-count style="min-height:100px"></textarea>' +
+      '<label for="'+id+'_mit">Your mitigation strategy</label>' +
+      '<textarea id="'+id+'_mit" data-save data-count style="min-height:100px"></textarea>' +
+    '</div>';
+  }
+  document.getElementById('tools').innerHTML = tool(1)+tool(2)+tool(3,true);
+  document.getElementById('workflows').innerHTML = workflow(1)+workflow(2)+workflow(3,true);
+  document.getElementById('risks').innerHTML = risk(1)+risk(2)+risk(3,true);
+
+  // rubric copy inside instructions
+  var rt = document.querySelector('#rubricCard table').cloneNode(true);
+  rt.style.marginTop='10px';
+  document.getElementById('rubricSlot').appendChild(rt);
+
+  // ---------- Print mirrors ----------
+  var fields = Array.prototype.slice.call(document.querySelectorAll('[data-save]'));
+  fields.forEach(function(el){
+    if (el.id==='studentName' || el.id==='subDate') return;
+    var p = document.createElement('div');
+    p.className = 'print-only print-text';
+    p.id = 'p_'+el.id;
+    el.insertAdjacentElement('afterend', p);
+  });
+
+  // ---------- Storage ----------
+  function load(){
+    try { return JSON.parse(localStorage.getItem(KEY)||'{}'); } catch(e){ return {}; }
+  }
+  var data = load();
+  fields.forEach(function(el){ if (data[el.id]!=null) el.value = data[el.id]; });
+  var savedEl = document.getElementById('saved'), t;
+  function save(){
+    fields.forEach(function(el){ data[el.id]=el.value; });
+    try { localStorage.setItem(KEY, JSON.stringify(data)); savedEl.textContent='Saved ' + new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }
+    catch(e){ savedEl.textContent='Autosave unavailable — export to PDF before closing.'; }
+  }
+
+  // ---------- Word count ----------
+  function words(s){ var m = s.trim().match(/\S+/g); return m?m.length:0; }
+  function count(){
+    var total=0;
+    document.querySelectorAll('[data-count]').forEach(function(el){ total+=words(el.value); });
+    var box=document.getElementById('totalWc');
+    box.querySelector('.num').textContent = total;
+    box.classList.toggle('ok', total>=600 && total<=700);
+    box.classList.toggle('warn', total>700);
+    var c=document.getElementById('context'), cw=document.querySelector('[data-for=context]');
+    cw.textContent = words(c.value)+' words';
+    return total;
+  }
+
+  document.addEventListener('input', function(e){
+    if (!e.target.matches('[data-save]')) return;
+    if (e.target.id==='studentName') document.getElementById('nameWarn').style.display='none';
+    count(); fillPrint(); clearTimeout(t); t=setTimeout(save,400);
+  });
+  document.addEventListener('change', function(e){ if (e.target.matches('[data-save]')) { fillPrint(); save(); } });
+  count();
+
+  // ---------- Export ----------
+  function fillPrint(){
+    fields.forEach(function(el){
+      var p=document.getElementById('p_'+el.id); if(!p) return;
+      var v=el.value.trim();
+      p.textContent = v || '(no answer)';
+      p.classList.toggle('empty', !v);
+    });
+    // hide unused optional blocks
+    document.querySelectorAll('.sub-block').forEach(function(b){
+      var opt = b.querySelector('.opt');
+      var any = Array.prototype.some.call(b.querySelectorAll('[data-save]'), function(el){ return el.value.trim(); });
+      b.classList.toggle('unused', !!opt && !any);
+    });
+    var name=document.getElementById('studentName').value.trim();
+    var dt=document.getElementById('subDate').value;
+    document.getElementById('pName').textContent = name;
+    document.getElementById('pDate').textContent = dt ? new Date(dt+'T12:00').toLocaleDateString() : new Date().toLocaleDateString();
+    document.getElementById('pWc').textContent = count();
+    return name;
+  }
+  fillPrint();
+  var origTitle=document.title;
+  window.addEventListener('beforeprint', function(){
+    var n=fillPrint();
+    if(n) document.title = n.replace(/[^\w\s.-]/g,'') + ' - AI Strategy Document';
+  });
+  window.addEventListener('afterprint', function(){ document.title=origTitle; });
+
+  document.getElementById('pdfBtn').addEventListener('click', function(){
+    var nameEl=document.getElementById('studentName');
+    if(!nameEl.value.trim()){
+      document.getElementById('nameWarn').style.display='block';
+      nameEl.scrollIntoView({behavior:'smooth',block:'center'}); nameEl.focus();
+      return;
+    }
+    save(); window.print();
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    if(!confirm('Erase everything on this page? This cannot be undone.')) return;
+    fields.forEach(function(el){ el.value=''; });
+    data={}; try{ localStorage.removeItem(KEY); }catch(e){}
+    count(); savedEl.textContent='Cleared.';
+  });
+})();
+</script>
+</body>
+</html>
